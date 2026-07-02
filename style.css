@@ -1,0 +1,197 @@
+/* AI Bank Statement Converter — Developed By Taha Sadriwala */
+
+:root {
+  --bg: #F4F7FA;
+  --card-bg: #FFFFFF;
+  --primary: #0D6EFD;
+  --primary-600: #0b5ed7;
+  --slate: #64748B;
+  --slate-dark: #334155;
+  --border: #E5E9F0;
+  --text: #1F2937;
+  --muted: #6B7280;
+  --success: #16A34A;
+  --danger: #DC2626;
+  --purple: #7C3AED;
+  --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Dark mode */
+body.dark {
+  --bg: #0B1220;
+  --card-bg: #111827;
+  --border: #1F2937;
+  --text: #E5E7EB;
+  --muted: #9CA3AF;
+  --slate: #94A3B8;
+  --shadow: 0 4px 20px rgba(0,0,0,0.35);
+}
+
+/* Navbar */
+.app-navbar {
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: .6rem 0;
+}
+.brand-logo {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), #4C8DFF);
+  color:#fff; display:flex; align-items:center; justify-content:center;
+  font-size: 1.25rem; box-shadow: var(--shadow);
+}
+.brand-title { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.brand-subtitle { font-size: .78rem; color: var(--muted); }
+.version-badge {
+  background: rgba(13,110,253,.1); color: var(--primary);
+  font-weight: 600; border: 1px solid rgba(13,110,253,.2);
+}
+.dev-tag { color: var(--muted); font-size: .82rem; }
+.btn-icon {
+  width: 38px; height: 38px; display:inline-flex; align-items:center; justify-content:center;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--card-bg); color: var(--slate);
+}
+.btn-icon:hover { background: var(--bg); color: var(--primary); }
+
+/* Cards */
+.app-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.app-card .card-title { font-weight: 600; color: var(--text); }
+
+/* Drop zone */
+.drop-zone {
+  border: 2px dashed #C7D2FE;
+  border-radius: var(--radius);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(13,110,253,0.03), rgba(13,110,253,0));
+  transition: all .2s ease;
+  cursor: pointer;
+}
+.drop-zone:hover, .drop-zone.dragover {
+  border-color: var(--primary);
+  background: rgba(13,110,253,0.05);
+  transform: translateY(-1px);
+}
+.upload-icon {
+  width: 72px; height: 72px; margin: 0 auto 1rem;
+  border-radius: 50%; background: rgba(13,110,253,0.1);
+  color: var(--primary); font-size: 2rem;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* PDF preview */
+.pdf-meta div { display:flex; justify-content:space-between; padding: 3px 0; border-bottom:1px dashed var(--border); }
+.pdf-meta div:last-child { border-bottom:none; }
+.pdf-meta span { color: var(--muted); }
+.pdf-preview-wrap {
+  position: relative;
+  min-height: 260px;
+  background: var(--bg);
+  border-radius: 10px;
+  display:flex; align-items:center; justify-content:center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+#pdfCanvas { max-width: 100%; height: auto; display:none; }
+.pdf-empty { text-align:center; color: var(--muted); font-size: 2rem; }
+
+/* KPI */
+.kpi-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  position: relative;
+}
+.kpi-card .card-body { padding: 1.1rem 1.1rem; }
+.kpi-icon {
+  width: 42px; height: 42px; border-radius: 10px;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size: 1.15rem; margin-bottom: .5rem;
+}
+.kpi-label { color: var(--muted); font-size: .82rem; }
+.kpi-value { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+.kpi-blue .kpi-icon { background: rgba(13,110,253,.12); color: var(--primary); }
+.kpi-green .kpi-icon { background: rgba(22,163,74,.12); color: var(--success); }
+.kpi-red .kpi-icon { background: rgba(220,38,38,.12); color: var(--danger); }
+.kpi-purple .kpi-icon { background: rgba(124,58,237,.12); color: var(--purple); }
+
+/* Info list */
+.info-list li {
+  display:flex; justify-content:space-between; align-items:center;
+  padding: .55rem 0; border-bottom: 1px dashed var(--border);
+}
+.info-list li:last-child { border-bottom: none; }
+.info-list span { color: var(--muted); }
+.info-list strong { color: var(--text); font-weight: 600; }
+
+/* Dev card */
+.dev-card {
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(13,110,253,.08), rgba(124,58,237,.08));
+  border: 1px solid var(--border);
+}
+
+/* Footer */
+.app-footer {
+  margin-top: 2rem;
+  padding: 1rem 0;
+  background: var(--card-bg);
+  border-top: 1px solid var(--border);
+}
+
+/* Table */
+table.dataTable thead th { background: var(--card-bg); }
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter,
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate { color: var(--muted); font-size: .88rem; }
+
+/* Loading overlay */
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  z-index: 1090;
+  display:flex; align-items:center; justify-content:center;
+}
+.loading-box {
+  background: var(--card-bg);
+  padding: 2rem 2.5rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  min-width: 320px;
+}
+
+/* Error toast */
+.error-toast {
+  background: var(--card-bg);
+  border: 1px solid var(--border) !important;
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .brand-title { font-size: .95rem; }
+  .drop-zone { padding: 1.75rem 1rem; }
+  .kpi-value { font-size: 1.15rem; }
+}

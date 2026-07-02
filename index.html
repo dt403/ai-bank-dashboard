@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Bank Statement Converter | Developed By Taha Sadriwala</title>
+  <meta name="description" content="Convert Bank Statement PDFs into Structured Excel Files. Built for Chartered Accountants. Developed By Taha Sadriwala." />
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <!-- DataTables -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" />
+  <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css" />
+  <!-- App CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ================= TOP NAV ================= -->
+  <nav class="navbar navbar-expand-lg app-navbar sticky-top">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <div class="brand-logo"><i class="bi bi-bank2"></i></div>
+        <div class="d-flex flex-column lh-sm">
+          <span class="brand-title">AI Bank Statement Converter</span>
+          <span class="brand-subtitle d-none d-md-inline">Convert Bank Statement PDFs into Structured Excel Files</span>
+        </div>
+        <span class="badge version-badge ms-2">Phase 1 MVP</span>
+      </a>
+
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <span class="dev-tag d-none d-lg-inline">Developed By <strong>Taha Sadriwala</strong></span>
+        <button class="btn btn-icon" id="darkModeToggle" title="Toggle dark mode">
+          <i class="bi bi-moon-stars"></i>
+        </button>
+        <button class="btn btn-icon" id="settingsBtn" title="Settings">
+          <i class="bi bi-gear"></i>
+        </button>
+        <button class="btn btn-icon" id="aboutBtn" title="About" data-bs-toggle="modal" data-bs-target="#aboutModal">
+          <i class="bi bi-info-circle"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= MAIN ================= -->
+  <main class="container-fluid px-4 py-4">
+    <div class="row g-4">
+
+      <!-- Left / Center column -->
+      <div class="col-lg-9">
+
+        <!-- Upload Card -->
+        <div class="card app-card mb-4">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="card-title mb-0"><i class="bi bi-cloud-arrow-up me-2 text-primary"></i>Upload Bank Statement</h5>
+              <span class="text-muted small">PDF only · Max 20 MB</span>
+            </div>
+
+            <div id="dropZone" class="drop-zone">
+              <input type="file" id="fileInput" accept="application/pdf" hidden />
+              <div class="drop-zone-inner">
+                <div class="upload-icon"><i class="bi bi-file-earmark-arrow-up"></i></div>
+                <h4 class="mb-2">Drag &amp; Drop Bank Statement PDF</h4>
+                <p class="text-muted mb-3">or</p>
+                <button type="button" class="btn btn-primary px-4" id="browseBtn">
+                  <i class="bi bi-folder2-open me-1"></i> Browse File
+                </button>
+                <p class="text-muted small mt-3 mb-0">Only PDF files up to 20 MB are accepted</p>
+              </div>
+            </div>
+
+            <!-- Progress -->
+            <div id="progressWrap" class="mt-4 d-none">
+              <div class="d-flex justify-content-between small mb-1">
+                <span id="progressStage" class="fw-semibold">Uploading...</span>
+                <span id="progressPct" class="text-muted">0%</span>
+              </div>
+              <div class="progress" style="height:8px;">
+                <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PDF Preview + KPI -->
+        <div class="row g-4">
+          <div class="col-md-5">
+            <div class="card app-card h-100">
+              <div class="card-body">
+                <h6 class="card-title mb-3"><i class="bi bi-file-earmark-pdf me-2 text-primary"></i>PDF Preview</h6>
+                <div id="pdfMeta" class="pdf-meta small text-muted mb-3">
+                  <div><span>File Name:</span> <strong id="metaName">—</strong></div>
+                  <div><span>File Size:</span> <strong id="metaSize">—</strong></div>
+                  <div><span>Pages:</span> <strong id="metaPages">—</strong></div>
+                  <div><span>Uploaded:</span> <strong id="metaTime">—</strong></div>
+                </div>
+                <div class="pdf-preview-wrap">
+                  <canvas id="pdfCanvas"></canvas>
+                  <div id="pdfEmpty" class="pdf-empty">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    <p class="small mt-2 mb-0">Preview will appear here</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-7">
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="card kpi-card kpi-blue">
+                  <div class="card-body">
+                    <div class="kpi-icon"><i class="bi bi-list-check"></i></div>
+                    <div class="kpi-label">Transactions</div>
+                    <div class="kpi-value" id="kpiTxn">0</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="card kpi-card kpi-green">
+                  <div class="card-body">
+                    <div class="kpi-icon"><i class="bi bi-arrow-down-circle"></i></div>
+                    <div class="kpi-label">Credits</div>
+                    <div class="kpi-value" id="kpiCredit">₹0.00</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="card kpi-card kpi-red">
+                  <div class="card-body">
+                    <div class="kpi-icon"><i class="bi bi-arrow-up-circle"></i></div>
+                    <div class="kpi-label">Debits</div>
+                    <div class="kpi-value" id="kpiDebit">₹0.00</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="card kpi-card kpi-purple">
+                  <div class="card-body">
+                    <div class="kpi-icon"><i class="bi bi-wallet2"></i></div>
+                    <div class="kpi-label">Balance</div>
+                    <div class="kpi-value" id="kpiBalance">₹0.00</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transactions Table -->
+        <div class="card app-card mt-4">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="card-title mb-0"><i class="bi bi-table me-2 text-primary"></i>Transactions</h6>
+              <span class="badge bg-light text-secondary border">Awaiting AI extraction</span>
+            </div>
+            <div class="table-responsive">
+              <table id="txnTable" class="table table-hover align-middle w-100">
+                <thead class="table-light">
+                  <tr>
+                    <th>Date</th>
+                    <th>Particulars</th>
+                    <th>Cheque No</th>
+                    <th class="text-end">Debit</th>
+                    <th class="text-end">Credit</th>
+                    <th class="text-end">Balance</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right sidebar -->
+      <div class="col-lg-3">
+        <div class="card app-card mb-4">
+          <div class="card-body">
+            <h6 class="card-title"><i class="bi bi-info-square me-2 text-primary"></i>Statement Info</h6>
+            <ul class="info-list list-unstyled small mb-0">
+              <li><span>Detected Bank</span><strong id="infoBank">Not Available</strong></li>
+              <li><span>Statement Period</span><strong id="infoPeriod">Not Available</strong></li>
+              <li><span>Account Number</span><strong id="infoAcct">Not Available</strong></li>
+              <li><span>IFSC</span><strong id="infoIfsc">Not Available</strong></li>
+              <li><span>Opening Balance</span><strong id="infoOpen">Not Available</strong></li>
+              <li><span>Closing Balance</span><strong id="infoClose">Not Available</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card app-card mb-4">
+          <div class="card-body">
+            <h6 class="card-title"><i class="bi bi-download me-2 text-primary"></i>Export</h6>
+            <div class="d-grid gap-2">
+              <button class="btn btn-outline-success" id="exportExcel" disabled data-bs-toggle="tooltip" title="Available after AI extraction">
+                <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+              </button>
+              <button class="btn btn-outline-primary" id="exportCsv" disabled data-bs-toggle="tooltip" title="Available after AI extraction">
+                <i class="bi bi-filetype-csv me-1"></i> Export CSV
+              </button>
+              <button class="btn btn-outline-secondary" id="exportJson" disabled data-bs-toggle="tooltip" title="Available after AI extraction">
+                <i class="bi bi-filetype-json me-1"></i> Export JSON
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dev-card text-center">
+          <div class="small text-muted">Crafted with care</div>
+          <div class="fw-semibold">Developed By Taha Sadriwala</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="container-fluid px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span class="small text-muted">Made for Chartered Accountants · Version 1.0</span>
+      <span class="small"><i class="bi bi-heart-fill text-danger"></i> Developed By <strong>Taha Sadriwala</strong></span>
+    </div>
+  </footer>
+
+  <!-- Loading overlay -->
+  <div id="loadingOverlay" class="loading-overlay d-none">
+    <div class="loading-box text-center">
+      <div class="spinner-border text-primary mb-3" role="status" style="width:3rem;height:3rem;"></div>
+      <h5 id="loadingText" class="mb-1">Processing...</h5>
+      <div class="text-muted small mb-3"><span id="loadingPct">0</span>% complete</div>
+      <div class="progress mx-auto" style="height:6px;max-width:260px;">
+        <div id="loadingBar" class="progress-bar bg-primary" style="width:0%"></div>
+      </div>
+      <div class="small text-muted mt-3">Developed By <strong>Taha Sadriwala</strong></div>
+    </div>
+  </div>
+
+  <!-- Error toast -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1080;">
+    <div id="errorToast" class="toast align-items-center border-0 error-toast" role="alert">
+      <div class="d-flex">
+        <div class="toast-body">
+          <div class="d-flex align-items-start gap-2">
+            <i class="bi bi-exclamation-triangle-fill text-danger fs-5"></i>
+            <div>
+              <div class="fw-semibold" id="errorTitle">Error</div>
+              <div class="small text-muted" id="errorMessage">Something went wrong.</div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modal fade" id="aboutModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content app-card">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-info-circle me-2 text-primary"></i>About</h5>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <h6 class="mb-2">AI Bank Statement Converter</h6>
+          <p class="small text-muted mb-2">Convert Bank Statement PDFs into Structured Excel Files, built for Chartered Accountants and Financial Consultants.</p>
+          <ul class="small mb-3">
+            <li>Phase 1 MVP · Upload &amp; Preview</li>
+            <li>Phase 2 · Gemini AI Extraction</li>
+            <li>Phase 3 · Excel &amp; Analytics</li>
+            <li>Phase 4 · Smart Categorization</li>
+            <li>Phase 5 · Multi-bank &amp; Audit</li>
+          </ul>
+          <div class="dev-card text-center">
+            <div class="small text-muted">Crafted with care</div>
+            <div class="fw-semibold">Developed By Taha Sadriwala</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
